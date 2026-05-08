@@ -1,1 +1,206 @@
 
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Un fetch</title>
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');
+            *{
+                margin:0;
+                padding:0;
+            }
+            :root{
+                --fondo:#194b9c;
+                --figura:#2c2275;
+                --destaque:#2c2275;
+            }
+            
+            body {
+                font-family: "Oswald", sans-serif;
+                background: var(--fondo);
+                color: var(--figura);
+            }
+            
+            #escondido{
+                display:none;
+            }
+            
+            div.contenedor{
+                width: calc(100% - 5%);
+                max-width: 600px;
+                margin: 5% auto;
+                padding:2%;
+                background: #f8fade;
+                border-radius: 15px;
+            }
+            
+            h1{
+              font-family: "Oswald", sans-serif;
+              text-align: center;
+              font-size: calc(1rem + 3vw + 2vh);
+              margin: 3vw auto;
+              line-height: 1.2;
+            }
+                 
+            ol, ul {
+                list-style-position: inside;
+                list-style: none;
+                margin:1rem 0;
+                width: 100%;
+                border-top: 1px solid silver;
+            }
+
+            ol li{
+              border-bottom: 1px solid silver;
+                margin-top:5%;
+            }
+            
+            ol li a{
+                margin-right:5%;
+                text-decoration: none;
+                color: var(--destaque);
+                transition: all ease .5s;
+            }
+            
+            ol li a:hover{
+                letter-spacing: .1rem;
+                transition: all ease .5s;
+            }
+            
+            ol li a:nth-child(1){
+               display: inline-block;
+               width: 50%;
+            }
+            
+            figure{
+              width: 80%;
+              margin: 10% auto;
+            }
+
+            /* Móvil: figuras una sobre otra */
+            #figuras {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            /* Pantallas desde 600px: figuras una al lado de otra */
+            @media screen and (min-width: 600px) {
+                #figuras {
+                    flex-direction: row;
+                    justify-content: center;
+                }
+            }
+            
+            figure svg use[href="#bien"]{
+              animation:nombre 2s infinite alternate;  
+            }
+            
+            figure svg use[href="#mal"]{
+              animation:nombre 5s infinite alternate;  
+            }
+            
+         @keyframes nombre{
+  0%{
+    fill: #d3e329;
+    transform: rotate(359deg);
+  
+    transform-origin: center;
+  }
+  100%{
+    fill:#29e34b;
+
+    transform-origin: center;
+  }
+}
+
+            
+        </style>
+    </head>
+    <body>
+      
+      <!--
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" id="escondido">
+            <symbol id="bien" width="16" height="16" viewBox="0 0 16 16">
+                <path d="M8 0L10.163 5.279L16 5.279L11.416 8.542L13.416 14L8 10.5L2.584 14L4.584 8.542L0 5.279L5.837 5.279Z"/>
+            </symbol>
+            <symbol id="mal" width="16" height="16" viewBox="0 0 16 16">
+                <path d="M13.414 0L8 5.414L2.586 0L0 2.586L5.414 8L0 13.414L2.586 16L8 10.586L13.414 16L16 13.414L10.586 8L16 2.586Z"/>
+            </symbol>
+        </svg>
+        
+
+     
+        <!--
+            <h1>Aves de Chile</h1>
+            <ol id="estudiantes"></ol>
+            
+            <div id="figuras">
+               <figure id="first">
+                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><use 
+                    href="#bien" fill="#d3e329"/></svg>
+                </figure>
+  
+                 <figure id="second">
+                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><use 
+                   href="#mal" fill="#29e34b"/></svg>
+                  </figure>
+            </div>
+    -->        
+            
+        </div>
+           <div class="contenedor">
+        <div id="contenedor">
+          
+          <h1> Aves de Chile </h1>
+          <h2> Vulnerable (VU) </h2>
+          <ol id="uno"></ol>
+          
+          <h2> Migratorias </h2>
+           <ol id="dos"></ol>
+           
+            <h2> Endémicas </h2>
+           <ol id="tres"></ol>
+        </div>
+
+        <script>
+            fetch("https://api.myjson.online/v1/records/b4cc6491-a885-4cf0-8760-c06ccd90e3ce")
+                .then((respuesta) => {
+                    if (!respuesta.ok) {
+                        throw new Error("Error HTTP: " + respuesta.status);
+                    }
+                    return respuesta.json();
+                })
+                .then((datos) => {
+                    var pajaros = datos.data;
+                    console.log("Datos recibidos:", pajaros);
+                    
+                    const primero = document.getElementById("uno");
+                    const segundo = document.getElementById("dos");
+                    const tercero = document.getElementById("tres");
+              
+                    
+                    pajaros.forEach((x) => {
+                      
+                     if (x.info.iucn.value.includes("(VU)")) {
+                            primero.innerHTML += `<li>${x.names.spanish}</li>`;
+                        }
+
+                        if (x.info.migration.value.includes("Sí")) {
+                            segundo.innerHTML += `<li>${x.names.spanish}</li>`;
+                        }
+
+                        if (x.info.species.value.includes("Endemica")) {
+                            tercero.innerHTML += `<li>${x.names.spanish}</li>`;
+                      }
+                      });
+                      })
+                       .catch((error) => {
+                        console.error("Algo salió mal:", error);
+                        });
+    
+        </script>
+    </body>
+</html>
